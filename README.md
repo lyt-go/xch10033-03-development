@@ -11,11 +11,14 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/views/FeedbackBoardView.vue  意见办理板（按涉事地点领取、补件、发核实任务单、公开答复）
+│   ├── src/views/EnterpriseSuperView.vue 企业监管（工作台 + 核实任务单面板）
+│   ├── src/data/modules.ts              20个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
+│   ├── app/routers/feedback_board.py  意见办理板跨模块接口
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
 │   ├── app/services/base.py     共享服务骨架
 │   └── app/store.py          内存数据仓库与示例数据
@@ -65,6 +68,8 @@ npm run dev
 | 技术评审 | `tech_review` | 评审档案 | 评审项目、评审专家、评审意见 |
 | 企业监管 | `enterprise_super` | 监管档案 | 企业名称、所属行业、监管地块 |
 | 信息公开 | `public_disclose` | 公开档案 | 公开事项、公开内容、公开渠道 |
+| 意见办理 | `feedback_opinion` | 涉事意见 | 受理号、涉事地点、涉事排口 |
+| 核实任务 | `verify_task` | 核实任务单 | 任务单号、来源受理号、监管地块 |
 | 数据汇总 | `data_summary` | 汇总报表 | 汇总范围、时间周期、详查地块 |
 | 质量控制 | `quality_control` | 质控记录 | 质控项目、质控措施、平行样 |
 | 技术培训 | `training_record` | 培训记录 | 培训主题、培训对象、培训讲师 |
@@ -75,3 +80,6 @@ npm run dev
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+- 意见办理板与核实任务单的跨模块动作（发单、签领、结案）走 `/api/feedback-board`，
+  在 `store.edit_many` 的同一事务里联动意见、任务单和监管档案；
+  任务单只携带涉事排口与监管地块，反馈人联络信息不进入核实任务。

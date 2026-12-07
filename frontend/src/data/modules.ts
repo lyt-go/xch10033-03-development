@@ -218,6 +218,30 @@ export const MODULES: ModuleMeta[] = [
     actionTargets: {"组织培训": "培训中", "开展培训": "已完成", "考核评分": "考核通过", "安排补考": "需补考"},
     metrics: ["培训总数", "考核通过人数", "需补考人数"],
   },
+  {
+    key: "feedback_opinion",
+    name: "意见办理",
+    entity: "涉事意见",
+    desc: "公开处理员按涉事地点领取群众反映的排放问题，补件核实后公开答复。",
+    fields: ["受理号", "涉事地点", "企业名称", "涉事排口", "监管地块", "反映问题", "反馈人联络", "备注说明"],
+    statuses: ["待领取", "办理中", "核实中", "待答复", "已答复"],
+    actions: [],
+    hold: null,
+    actionTargets: {},
+    metrics: ["意见总数", "核实中意见", "已答复意见"],
+  },
+  {
+    key: "verify_task",
+    name: "核实任务",
+    entity: "核实任务单",
+    desc: "意见办理板发往企业监管的核实任务单，只含涉事排口与监管地块。",
+    fields: ["任务单号", "来源受理号", "企业名称", "涉事排口", "监管地块", "核实要求", "承办人", "检查结论"],
+    statuses: ["待签领", "已签领", "已结案"],
+    actions: [],
+    hold: null,
+    actionTargets: {},
+    metrics: ["任务单总数", "已签领任务", "已结案任务"],
+  },
 ]
 
 export const MODULE_BY_KEY: Map<string, ModuleMeta> = new Map(

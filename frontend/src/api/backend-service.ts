@@ -1,6 +1,14 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type {
+  ActionResult,
+  EntryRow,
+  FeedbackOpinion,
+  OpinionTrace,
+  OverviewResult,
+  PageResult,
+  VerifyTask,
+} from '@/data/types'
 
 export { moduleMeta }
 
@@ -67,4 +75,41 @@ export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
+}
+
+// ---------- 意见办理板 ----------
+
+export async function listOpinions(location = ''): Promise<FeedbackOpinion[]> {
+  const query = new URLSearchParams()
+  if (location.trim()) query.set('涉事地点', location.trim())
+  query.set('size', '200')
+  const response = await request(`/api/feedback_opinion?${query}`)
+  if (!response.ok) throw new Error('涉事意见列表读取失败')
+  const result: PageResult = await response.json()
+  return result.items as unknown as FeedbackOpinion[]
+}
+
+export async function listVerifyTasks(): Promise<VerifyTask[]> {
+  const query = new URLSearchParams({ size: '200' })
+  const response = await request(`/api/verify_task?${query}`)
+  if (!response.ok) throw new Error('核实任务单列表读取失败')
+  const result: PageResult = await response.json()
+  return result.items as unknown as VerifyTask[]
+}
+
+export async function boardAction(path: string, body: unknown): Promise<ActionResult> {
+  const response = await request(`/api/feedback-board${path}`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+  return await response.json()
+}
+
+export async function fetchOpinionTrace(acceptance: string): Promise<OpinionTrace> {
+  const response = await request(
+    `/api/feedback-board/trace/${encodeURIComponent(acceptance)}`,
+  )
+  const result = await response.json()
+  if (!result.ok) throw new Error(result.message || '受理号追踪查询失败')
+  return result.trace as OpinionTrace
 }
